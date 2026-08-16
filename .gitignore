@@ -43,10 +43,13 @@ backend/data/raw/*
 # LaTeX build artifacts (the .tex sources and final .pdf are tracked)
 *.aux
 *.toc
+*.lof
+*.lot
 *.out
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+*.xdv
 docs/_build_*.log
 
 # Logs
