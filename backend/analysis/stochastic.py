@@ -217,6 +217,13 @@ def gbm_scheme_comparison(S0: float = 100.0, mu: float = 0.05, sigma: float = 0.
             "milstein_mean": round(float(np.mean(s_mil)), 4),
             "euler_error": round(float(abs(np.mean(s_euler) - exact_mean)), 5),
             "milstein_error": round(float(abs(np.mean(s_mil) - exact_mean)), 5),
+            # Strong error: pathwise distance to the exact solution driven by the
+            # *same* noise. This is the quantity the order-0.5 vs order-1.0 claim
+            # is about. The weak errors above compare sample means to an analytic
+            # mean, so at 20k paths Monte Carlo noise (~sigma*S0/sqrt(N)) is larger
+            # than the discretisation error and the two schemes look identical.
+            "euler_strong_error": round(float(np.mean(np.abs(s_euler - s_exact))), 5),
+            "milstein_strong_error": round(float(np.mean(np.abs(s_mil - s_exact))), 5),
         })
 
     return {
@@ -224,8 +231,10 @@ def gbm_scheme_comparison(S0: float = 100.0, mu: float = 0.05, sigma: float = 0.
         "convergence": rows,
         "interpretation": (
             "Milstein adds the Ito-Taylor term 0.5 sigma^2 S (dW^2 - dt), lifting strong "
-            "convergence from order 0.5 (Euler) to order 1.0. The error column shrinks "
-            "faster for Milstein as dt decreases."
+            "convergence from order 0.5 (Euler) to order 1.0. Read that off the "
+            "*_strong_error columns, which measure pathwise distance to the exact "
+            "solution on identical noise; the plain *_error columns are weak errors "
+            "against the analytic mean and are dominated by Monte Carlo noise."
         ),
     }
 

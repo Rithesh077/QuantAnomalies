@@ -51,7 +51,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 # Clean up any empty/corrupted cached CSVs from failed downloads
 for f in os.listdir(DATA_DIR):
     fpath = os.path.join(DATA_DIR, f)
-    if f.endswith(".csv") and os.path.getsize(fpath) < 50:
+    if f.endswith(".tmp") or (f.endswith(".csv") and os.path.getsize(fpath) < 50):
         os.remove(fpath)
 
 START = "2015-01-01"
@@ -144,8 +144,37 @@ def _load_or_download(name: str, downloader):
             os.utime(path, None)  # back off, don't retry on every request
             return stale
         raise
-    df.to_csv(path)
+    _write_cache(path, name, df)
     return df
+
+
+def _write_cache(path: str, name: str, df: pd.DataFrame) -> None:
+    """
+    Write the cache atomically, and never fail the request over it.
+
+    Readers at the top of _load_or_download run outside the download lock, so a
+    plain to_csv (truncate-then-fill) lets them observe a half-written file: at
+    best an EmptyDataError, at worst a silently truncated series. Writing to a
+    temp file and renaming closes that window.
+
+    Windows adds a wrinkle — os.replace raises PermissionError (WinError 5)
+    while any reader still holds the destination open. Reads take milliseconds,
+    so retry briefly; if it still will not swap, the download itself was fine,
+    so serve it uncached rather than 500 the endpoint.
+    """
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        df.to_csv(tmp)
+        for _ in range(10):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                time.sleep(0.1)
+        os.remove(tmp)
+        print(f"[data_loader] cache locked for '{name}', serving fresh data uncached")
+    except OSError as e:  # noqa: BLE001 — caching is best-effort, data is not
+        print(f"[data_loader] cache write failed for '{name}': {e}")
 
 
 def data_freshness(ticker: str = "^GSPC") -> dict:

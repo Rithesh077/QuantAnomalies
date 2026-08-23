@@ -228,7 +228,11 @@ export default function Options() {
               {mkt ? (
                 <>
                   <p className="vol-gloss">
-                    {ratio > 1.15
+                    {/* ratio is null when either leg is missing, and `null < 0.85`
+                        coerces to true — so the null case must be tested first. */}
+                    {ratio == null
+                      ? `Implied volatility is not published for this expiry, so there is no premium comparison to draw.`
+                      : ratio > 1.15
                       ? `The market is charging ${ratio.toFixed(2)}× what ${ticker} has actually moved. Premium looks expensive — selling it, or buying spreads rather than outright options, is the side of this with the edge.`
                       : ratio < 0.85
                       ? `The market is charging only ${ratio.toFixed(2)}× what ${ticker} has actually moved. Premium looks cheap — buying it is the side with the edge.`

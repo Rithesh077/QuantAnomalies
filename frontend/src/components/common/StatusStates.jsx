@@ -11,6 +11,7 @@
  * every time the ticker changes is worse than the spinner ever was.
  */
 
+import { Component } from "react";
 import { motion } from "framer-motion";
 import Icon from "./Icon";
 
@@ -137,4 +138,36 @@ export function ErrorState({ title = "Something went wrong", message, onRetry })
       )}
     </motion.div>
   );
+}
+
+/**
+ * A crash in one panel used to take the whole dashboard with it — React
+ * unmounts the entire tree on an unhandled render error, so a single
+ * `null.toFixed()` in the options gloss left a blank page and no way back.
+ * The panel is the right blast radius: the header and tab bar survive, so the
+ * user can switch away from whatever broke.
+ *
+ * Class component because error boundaries have no hook equivalent.
+ */
+export class PanelBoundary extends Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("Panel crashed:", error, info.componentStack);
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <ErrorState
+        title="This panel hit an error"
+        message={`${this.state.error.message}. The rest of the dashboard is fine — switch tabs and come back, or reload if it persists.`}
+        onRetry={() => this.setState({ error: null })}
+      />
+    );
+  }
 }

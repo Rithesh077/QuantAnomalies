@@ -12,6 +12,7 @@ import StochasticModels from "./components/StochasticModels";
 import Icon from "./components/common/Icon";
 import BgPattern from "./components/common/BgPattern";
 import { InfoTip } from "./components/common/Tooltip";
+import { PanelBoundary } from "./components/common/StatusStates";
 import { TickerProvider } from "./TickerContext";
 import useApiData from "./hooks/useApiData";
 import useTheme from "./hooks/useTheme";
@@ -167,7 +168,9 @@ function Shell() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
         >
-          {renderPanel()}
+          {/* Inside the keyed motion.div, so switching tabs remounts the
+              boundary and a crashed panel resets on its own. */}
+          <PanelBoundary>{renderPanel()}</PanelBoundary>
         </motion.div>
       </main>
     </div>
