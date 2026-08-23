@@ -30,6 +30,7 @@ An interactive quantitative finance dashboard for detecting statistical market a
 - **Convergence & Variance Reduction**: Compares Euler-Maruyama vs. Milstein vs. exact schemes, and evaluates Antithetic and Control Variate techniques.
 
 ### 6. Detection & Rule-Based Decision Engine
+- **Two Composed Layers**: `engine.py` normalises detector direction vocabularies onto a single bull/bear axis and **fuses** them into a tilt and conviction; `decision.py` runs on the same detections and adds redundancy discounting, conflict demotion and **position sizing** with an audit trail. `engine.scan_asset()` calls both and returns them together, so they cannot disagree about their inputs. `engine.py` also provides multi-ticker universe scanning, tiered caching, and programmatic verification that generated narration cites only real figures.
 - **13 Deterministic Detectors**: Trend, breakout, 12-1 momentum, relative performance, RSI mean-reversion, pair cointegration, volatility regime, tail events, options mispricing, macro dislocation, volume, correlation regime, and seasonality.
 - **Rule-Based Decision Layer**: Nets signals into a single stance, conviction and position size — weighting by reliability, discounting redundant signals within families, separating direction from size, and demoting conviction on genuine conflict rather than averaging it away. Fully deterministic and auditable.
 - **AI Explanation Layer (optional)**: The LLM receives the detections *and* the computed decision, and is barred from changing either. The system's output is identical whether or not a model is available.
@@ -81,7 +82,23 @@ stats_project_26/
 
 ## Quick Start
 
-### 1. Backend Setup
+### Run Entire App (Single Command)
+
+```bash
+# Run launcher script directly
+./scripts/run.sh
+
+# Or via npm from root directory
+npm start
+```
+This starts both the FastAPI backend and Vite frontend, outputting the URLs:
+- **Frontend Dashboard**: `http://localhost:5173`
+- **Backend API**: `http://127.0.0.1:8000`
+- **Interactive Swagger Docs**: `http://127.0.0.1:8000/docs`
+
+---
+
+### Manual Setup (Step-by-Step)
 
 ```bash
 # Navigate to project root and activate virtual environment
