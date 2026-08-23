@@ -68,7 +68,7 @@ def fig_data():
     ax[0].plot(px.index, px.values, color=NAVY, lw=1.0)
     ax[0].set_yscale("log")
     ax[0].set_ylabel("Close (log scale)")
-    ax[0].set_title(f"{TICKER} — {FACTS['px_start']} to {FACTS['px_end']}  ({FACTS['px_n']:,} daily bars)")
+    ax[0].set_title(f"{TICKER}: {FACTS['px_start']} to {FACTS['px_end']}  ({FACTS['px_n']:,} daily bars)")
     ax[0].yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
 
     ax[1].plot(ret.index, ret.values, color=CYAN, lw=0.45)
@@ -184,7 +184,7 @@ def fig_garch():
     ax[0].plot(ret["date"], ret["return"], color=CYAN, lw=0.5)
     ax[0].axhline(0, color=MUTED, lw=0.6)
     ax[0].set_ylabel("daily return (%)")
-    ax[0].set_title(f"Volatility clusters and is forecastable — persistence α+β = "
+    ax[0].set_title(f"Volatility clusters and is forecastable: persistence α+β = "
                     f"{g['persistence']:.4f}, ν = {g['parameters']['nu']['value']:.1f}")
     ax[1].fill_between(vol["date"], ann, 0, color=RED, alpha=0.28, lw=0)
     ax[1].plot(vol["date"], ann, color=RED, lw=0.9)
@@ -215,7 +215,7 @@ def fig_garch():
     ax.set_xticks(lags)
     ax.set_xlabel("lag (trading days)")
     ax.set_ylabel("autocorrelation")
-    ax.set_title("Returns are unpredictable; their magnitude is not — the ARCH effect")
+    ax.set_title("The ARCH effect: returns are unpredictable, their magnitude is not")
     ax.legend(ncol=3, loc="upper right")
     save(fig, "fig_garch_acf")
 
@@ -322,7 +322,7 @@ def fig_pairs():
                    label=f"Bonferroni 0.05/{len(v)} = {0.05/len(v):.4f}")
         ax.set_xticks(range(len(v)), [labels[i] for i in order], rotation=60, ha="right", fontsize=6.5)
         ax.set_ylabel("Engle–Granger p-value")
-        ax.set_title(f"All C(n,2) = {len(v)} pair tests — and why the multiple-testing caveat matters")
+        ax.set_title(f"All C(n,2) = {len(v)} pair tests, and why the multiple-testing caveat matters")
         ax.legend()
         save(fig, "fig_coint_pvalues")
         FACTS["n_coint_tests"] = len(v)
@@ -349,7 +349,7 @@ def fig_options():
                 color=MUTED, ha="center", va="bottom")
     ax.set_xlabel("moneyness  K / S")
     ax.set_ylabel("Black–Scholes implied volatility (%)")
-    ax.set_title("The smile is what Black–Scholes cannot produce — and the market does")
+    ax.set_title("The smile is what Black–Scholes cannot produce, and the market does")
     ax.legend(loc="upper right")
     save(fig, "fig_smile")
 
@@ -375,7 +375,7 @@ def fig_options():
         a.axhline(0, color=MUTED, lw=0.6)
         a.set_title(title)
         a.set_xlabel("spot")
-    fig.suptitle("Greeks for K = 100, T = 1y, r = 5%, σ = 20% — verified against central differences",
+    fig.suptitle("Greeks for K = 100, T = 1y, r = 5%, σ = 20%, verified against central differences",
                  color=NAVY, fontsize=9.5, fontweight="bold", y=1.01)
     fig.tight_layout()
     save(fig, "fig_greeks")
@@ -421,27 +421,27 @@ def fig_stochastic():
     for p in g["paths"]:
         ax[0, 0].plot(t, p, lw=0.9, alpha=0.85)
     ax[0, 0].axhline(g["theory"]["mean_theoretical_at_T"], color=NAVY, ls="--", lw=0.9)
-    ax[0, 0].set_title("GBM — the Black–Scholes underlying", fontsize=8.5)
+    ax[0, 0].set_title("GBM: the Black–Scholes underlying", fontsize=8.5)
     ax[0, 0].set_ylabel("S(t)")
 
     o = st.ou_paths(X0=2.0, kappa=3.0, theta=0.0, sigma=0.4, T=1.0, num_paths=8, seed=7)
     for p in o["paths"]:
         ax[0, 1].plot(o["times"], p, lw=0.9, alpha=0.85)
     ax[0, 1].axhline(0.0, color=NAVY, ls="--", lw=0.9)
-    ax[0, 1].set_title("Ornstein–Uhlenbeck — the pair spread", fontsize=8.5)
+    ax[0, 1].set_title("Ornstein–Uhlenbeck: the pair spread", fontsize=8.5)
     ax[0, 1].set_ylabel("X(t)")
 
     c = st.cir_paths(v0=0.09, kappa=3.0, theta=0.04, xi=0.3, T=1.0, num_paths=8, seed=7)
     for p in c["paths"]:
         ax[1, 0].plot(c["times"], p, lw=0.9, alpha=0.85)
     ax[1, 0].axhline(0.04, color=NAVY, ls="--", lw=0.9)
-    ax[1, 0].set_title("Cox–Ingersoll–Ross — variance, stays ≥ 0", fontsize=8.5)
+    ax[1, 0].set_title("Cox–Ingersoll–Ross: variance, stays ≥ 0", fontsize=8.5)
     ax[1, 0].set_ylabel("v(t)")
 
     m = st.merton_paths(S0=100, mu=0.08, sigma=0.18, T=1.0, num_paths=8, seed=11)
     for p in m["paths"]:
         ax[1, 1].plot(m["times"], p, lw=0.9, alpha=0.85)
-    ax[1, 1].set_title("Merton jump-diffusion — the fat tails", fontsize=8.5)
+    ax[1, 1].set_title("Merton jump-diffusion: the fat tails", fontsize=8.5)
     ax[1, 1].set_ylabel("S(t)")
     for a in ax.ravel():
         a.set_xlabel("t (years)")

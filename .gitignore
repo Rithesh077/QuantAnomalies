@@ -50,7 +50,17 @@ backend/data/raw/*
 *.fdb_latexmk
 *.synctex.gz
 *.xdv
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
 docs/_build_*.log
+
+# Word/Excel lock files left behind next to the .docx sources
+~$*
 
 # Logs
 *.log
