@@ -5,9 +5,28 @@
  * All analysis endpoints accept dynamic ticker/pair parameters.
  */
 
-const API_BASE = "http://localhost:8000/api";
+import { snapshotKey } from "./snapshotKey";
+
+/**
+ * STATIC is the GitHub Pages build. There is no backend there: every answer is
+ * a JSON file recorded from a real run by scripts/snapshot.mjs. A request that
+ * was not recorded (another ticker, a moved slider) explains how to get it.
+ */
+export const STATIC = import.meta.env.VITE_STATIC === "true";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000/api";
+const SNAPSHOT_BASE = `${import.meta.env.BASE_URL}snapshot/`;
+
+export const SNAPSHOT_MISS =
+  "This view isn't in the online snapshot. Run the app locally for live data, other tickers and custom parameters.";
+
+async function fetchSnapshot(endpoint, signal) {
+  const res = await fetch(SNAPSHOT_BASE + snapshotKey(endpoint), { signal });
+  if (!res.ok) throw new Error(SNAPSHOT_MISS);
+  return res.json();
+}
 
 async function fetchJSON(endpoint, signal) {
+  if (STATIC) return fetchSnapshot(endpoint, signal);
   const res = await fetch(`${API_BASE}${endpoint}`, { signal });
   if (!res.ok) {
     // The backend explains itself in the body (e.g. an unknown ticker answers

@@ -2,6 +2,8 @@
 
 An interactive quantitative finance dashboard for detecting statistical market anomalies, fitting volatility models, evaluating cointegration for pair trading strategies, and pricing options using stochastic differential equations. Built with a **FastAPI** backend and a **React 19 + Vite** frontend.
 
+**Online version:** https://rithesh077.github.io/QuantAnomalies/ (a snapshot of the market data; run it locally for live data and any ticker).
+
 ---
 
 ## Key Features & Pillars
@@ -140,6 +142,34 @@ npm run lint
 
 # Build production bundle
 npm run build
+```
+
+---
+
+## Online Version (GitHub Pages)
+
+GitHub Pages only serves static files, so the online version has no backend. Instead it reads a snapshot: the backend's answers for every tab at their default settings, saved as JSON in `frontend/public/snapshot/`. The header shows **Snapshot** and the date the data runs to. Anything outside the snapshot (another ticker, a moved slider, the AI analyst note) shows a message pointing to the local setup.
+
+**Refresh the snapshot** (needs Node 22+ and Chrome or Chromium):
+
+```bash
+# 1. Start the backend and let it warm up
+python -m uvicorn backend.main:app --port 8000
+
+# 2. In another terminal, from the project root
+npm run snapshot
+```
+
+The script opens the dashboard in headless Chrome, clicks through every tab and mode, and saves each response the UI asks for. Commit the updated `frontend/public/snapshot/` folder.
+
+**Deploy:** pushing to `master` runs `.github/workflows/pages.yml`, which builds the frontend with `VITE_STATIC=true` and publishes it. In the repo settings, set **Pages → Source** to **GitHub Actions** once.
+
+To preview the online build locally:
+
+```bash
+cd frontend
+VITE_STATIC=true VITE_BASE=/QuantAnomalies/ npm run build
+npx vite preview --base /QuantAnomalies/
 ```
 
 ---
