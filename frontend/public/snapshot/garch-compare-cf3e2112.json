@@ -1,0 +1,1 @@
+{"ticker":"^GSPC","model_comparison":[{"distribution":"Normal","aic":7778.29,"bic":7802.31,"log_likelihood":-3885.15,"persistence":0.9661},{"distribution":"Student-t","aic":7562.92,"bic":7592.95,"log_likelihood":-3776.46,"persistence":0.9941},{"distribution":"Skewed-t","aic":7540.69,"bic":7576.72,"log_likelihood":-3764.34,"persistence":0.9901}]}
