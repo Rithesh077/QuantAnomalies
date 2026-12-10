@@ -13,7 +13,7 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { narrateURL } from "../api";
+import { narrateURL, STATIC } from "../api";
 
 export default function useNarration(ticker, pairs) {
   const [stance, setStance] = useState(null);
@@ -41,6 +41,10 @@ export default function useNarration(ticker, pairs) {
 
   const start = useCallback(() => {
     reset();
+    if (STATIC) {
+      setError("The AI analyst note needs the local backend. Run the app locally to use it.");
+      return;
+    }
     setStreaming(true);
 
     const src = new EventSource(narrateURL(ticker, pairs));

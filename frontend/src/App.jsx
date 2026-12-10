@@ -15,7 +15,7 @@ import { InfoTip } from "./components/common/Tooltip";
 import { TickerProvider } from "./TickerContext";
 import useApiData from "./hooks/useApiData";
 import useTheme from "./hooks/useTheme";
-import { getEngineStatus } from "./api";
+import { getEngineStatus, STATIC } from "./api";
 
 const THEME_ICON = { system: "auto", light: "sun", dark: "moon" };
 const THEME_NEXT = { system: "light", light: "dark", dark: "system" };
@@ -56,7 +56,13 @@ const TABS = [
 function StatusStrip({ status }) {
   const s = status.data;
 
-  const state = status.loading
+  const state = STATIC && s
+    ? {
+        cls: "live",
+        text: "Snapshot",
+        tip: `This online version shows a saved snapshot of market data up to ${s.data_asof}. Clone the repo and run it locally for live data, any ticker and custom parameters.`,
+      }
+    : status.loading
     ? { cls: "warm", text: "Connecting", tip: "Checking the backend." }
     : status.error
     ? { cls: "down", text: "Offline", tip: "The analysis backend is not responding. Start it from the backend folder with: python main.py" }
